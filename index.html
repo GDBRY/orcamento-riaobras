@@ -62,12 +62,27 @@ table{width:100%;border-collapse:collapse;table-layout:fixed}
 col.c-serv{width:42%}col.c-preco{width:22%}col.c-qtd{width:16%}col.c-total{width:20%}
 th{background:var(--n);color:#fff;padding:14px 10px;font-size:14px;text-align:center}
 th:first-child{text-align:left;padding-left:14px}
-td{border-top:1px solid var(--n);border-left:1px solid var(--n);padding:0}
+td{border-top:1px solid var(--n);border-left:1px solid var(--n);padding:0;vertical-align:top}
 td:first-child{border-left:0}
 td input{width:100%;border:0;padding:16px 12px;font:600 15px 'Open Sans',Arial,sans-serif;color:var(--n);background:transparent;outline:none;border-radius:0}
 td input:focus{background:#f3f6ff}
 td input.r{text-align:right}
 td input.s{font-weight:700;color:var(--ink-soft)}
+/* Descrição do serviço: caixa de texto com pelo menos 3 linhas visíveis,
+   que cresce à medida que se escreve (ver autoGrow no script) */
+td.servcell{position:relative}
+td textarea{display:block;width:100%;border:0;padding:14px 12px;font:600 15px/1.45 'Open Sans',Arial,sans-serif;color:var(--n);background:transparent;outline:none;border-radius:0;resize:none;min-height:94px}
+td textarea:focus{background:#f3f6ff}
+td textarea::placeholder{color:#98a3cf;font-weight:400}
+.rm{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:#98a3cf;font-size:19px;line-height:1;cursor:pointer;display:none;padding:0}
+tbody.multi .rm{display:block}
+tbody.multi td textarea{padding-right:36px}
+.rm:hover,.rm:focus-visible{color:var(--o-dark);background:#fdeee6;outline:none}
+/* Botão «+» para acrescentar outra linha de serviço */
+.addrow{display:block;width:100%;margin-top:12px;padding:16px;background:#fff;border:2px dashed #aebadd;border-radius:10px;color:var(--n);font:700 16px Montserrat,Arial,sans-serif;cursor:pointer;min-height:56px}
+.addrow .plus{color:var(--o);font-size:20px;font-weight:800}
+.addrow:hover,.addrow:focus-visible{border-color:var(--o);color:var(--o-dark);outline:none}
+.addrow:active{background:#f3f6ff}
 
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;align-items:start}
 .obs{background:var(--l);border-radius:14px;padding:18px}
@@ -123,12 +138,13 @@ footer p{font:700 26px Montserrat,Arial,sans-serif;margin:0 0 22px}
   main{padding:28px 16px 4px}
   .grid,.sum{grid-template-columns:1fr}
   .f label{width:44%;padding:12px;font-size:13px}
-  col.c-serv{width:30%}col.c-preco{width:25%}col.c-qtd{width:19%}col.c-total{width:26%}
+  col.c-serv{width:37%}col.c-preco{width:24%}col.c-qtd{width:15%}col.c-total{width:24%}
   th{font-size:11px;line-height:1.3;padding:10px 3px;overflow-wrap:break-word}
   th:first-child{padding-left:8px}
   td input{padding:14px 5px;font-size:13px}
   td input.p,td input.s{padding-left:3px;padding-right:3px;font-size:12.5px}
-  td:first-child input{padding-left:8px}
+  td textarea{padding:12px 8px;font-size:14px;min-height:86px}
+  tbody.multi td textarea{padding-right:32px}
   .tot .row{font-size:23px}
   footer{padding-left:20px;padding-right:20px}
   footer p{font-size:22px}
@@ -141,7 +157,7 @@ footer p{font:700 26px Montserrat,Arial,sans-serif;margin:0 0 22px}
 @media print{
   @page{size:A4;margin:10mm}
   body{background:#fff}
-  footer,.noprint,#pdfPanel{display:none}
+  footer,.noprint,#pdfPanel,.addrow,.rm{display:none}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .hero{padding:20px 24px}
   .logocard img{height:72px}
@@ -150,7 +166,7 @@ footer p{font:700 26px Montserrat,Arial,sans-serif;margin:0 0 22px}
   h2{margin:18px 0 8px}
   .f label{padding:8px 12px}
   .f textarea{height:46px}
-  td input{padding:10px 8px}
+  td input,td textarea{padding:10px 8px}
   .obs textarea{height:80px}
 }
 </style>
@@ -200,18 +216,15 @@ footer p{font:700 26px Montserrat,Arial,sans-serif;margin:0 0 22px}
           <th>Total</th>
         </tr>
       </thead>
-      <!-- Linhas escritas no HTML (não geradas por JS) para aparecerem mesmo
-           quando o script não corre, ex.: pré-visualização no iPhone. -->
+      <!-- Começa com uma só linha de serviço; o botão «+» abaixo acrescenta
+           mais linhas (clonadas desta). A descrição é uma caixa de texto com
+           3 linhas visíveis que cresce ao escrever. -->
       <tbody id="rows">
-        <tr><td><input aria-label="Serviço 1"></td><td><input class="r p" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00 €" aria-label="Preço unitário da linha 1"></td><td><input class="r q" type="text" inputmode="decimal" autocomplete="off" aria-label="Quantidade da linha 1"></td><td><input class="r s" readonly aria-label="Total da linha 1"></td></tr>
-        <tr><td><input aria-label="Serviço 2"></td><td><input class="r p" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00 €" aria-label="Preço unitário da linha 2"></td><td><input class="r q" type="text" inputmode="decimal" autocomplete="off" aria-label="Quantidade da linha 2"></td><td><input class="r s" readonly aria-label="Total da linha 2"></td></tr>
-        <tr><td><input aria-label="Serviço 3"></td><td><input class="r p" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00 €" aria-label="Preço unitário da linha 3"></td><td><input class="r q" type="text" inputmode="decimal" autocomplete="off" aria-label="Quantidade da linha 3"></td><td><input class="r s" readonly aria-label="Total da linha 3"></td></tr>
-        <tr><td><input aria-label="Serviço 4"></td><td><input class="r p" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00 €" aria-label="Preço unitário da linha 4"></td><td><input class="r q" type="text" inputmode="decimal" autocomplete="off" aria-label="Quantidade da linha 4"></td><td><input class="r s" readonly aria-label="Total da linha 4"></td></tr>
-        <tr><td><input aria-label="Serviço 5"></td><td><input class="r p" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00 €" aria-label="Preço unitário da linha 5"></td><td><input class="r q" type="text" inputmode="decimal" autocomplete="off" aria-label="Quantidade da linha 5"></td><td><input class="r s" readonly aria-label="Total da linha 5"></td></tr>
-        <tr><td><input aria-label="Serviço 6"></td><td><input class="r p" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00 €" aria-label="Preço unitário da linha 6"></td><td><input class="r q" type="text" inputmode="decimal" autocomplete="off" aria-label="Quantidade da linha 6"></td><td><input class="r s" readonly aria-label="Total da linha 6"></td></tr>
+        <tr><td class="servcell"><textarea rows="3" placeholder="Descreva o serviço…" aria-label="Serviço 1"></textarea><button class="rm" type="button" aria-label="Remover linha 1" title="Remover esta linha">&times;</button></td><td><input class="r p" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00 €" aria-label="Preço unitário da linha 1"></td><td><input class="r q" type="text" inputmode="decimal" autocomplete="off" aria-label="Quantidade da linha 1"></td><td><input class="r s" readonly aria-label="Total da linha 1"></td></tr>
       </tbody>
     </table>
   </div>
+  <button class="addrow" id="addRow" type="button"><span class="plus">+</span> Adicionar serviço</button>
 
   <div class="sum">
     <div class="obs">
@@ -699,7 +712,8 @@ function num(v){
   $('dat').value = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
 })();
 
-/* As 6 linhas de serviços estão escritas no HTML; o JS só calcula e gera o PDF. */
+/* Começa com uma linha de serviço escrita no HTML; o botão «+» acrescenta
+   mais linhas (clonadas da primeira) e o «×» remove linhas a mais. */
 var tb = $('rows');
 
 function calc(){
@@ -736,6 +750,47 @@ tb.addEventListener('focusout', function(e){
   e.target.value = isNaN(p) ? '' : eur(p);
   calc();
 });
+
+/* Linhas de serviço dinâmicas: «+» acrescenta, «×» remove (só aparece
+   quando há mais do que uma linha). A descrição tem sempre pelo menos
+   3 linhas visíveis e cresce à medida que se escreve. */
+function renumberRows(){
+  tb.classList.toggle('multi', tb.rows.length > 1);
+  Array.prototype.forEach.call(tb.rows, function(r, i){
+    var n = i + 1;
+    r.querySelector('textarea').setAttribute('aria-label', 'Serviço ' + n);
+    r.querySelector('.p').setAttribute('aria-label', 'Preço unitário da linha ' + n);
+    r.querySelector('.q').setAttribute('aria-label', 'Quantidade da linha ' + n);
+    r.querySelector('.s').setAttribute('aria-label', 'Total da linha ' + n);
+    r.querySelector('.rm').setAttribute('aria-label', 'Remover linha ' + n);
+  });
+}
+function autoGrow(ta){
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
+tb.addEventListener('input', function(e){
+  if(e.target.tagName === 'TEXTAREA') autoGrow(e.target);
+});
+$('addRow').addEventListener('click', function(){
+  var tr = tb.rows[0].cloneNode(true);
+  var ta = tr.querySelector('textarea');
+  ta.value = '';
+  ta.style.height = '';
+  Array.prototype.forEach.call(tr.querySelectorAll('input'), function(inp){ inp.value = ''; });
+  tb.appendChild(tr);
+  renumberRows();
+  calc();
+  ta.focus();
+});
+tb.addEventListener('click', function(e){
+  if(!e.target.classList.contains('rm') || tb.rows.length < 2) return;
+  var tr = e.target.closest('tr');
+  if(tr) tr.remove();
+  renumberRows();
+  calc();
+});
+renumberRows();
 
 /* Só uma caixa de IVA marcada de cada vez */
 $('ivaSim').addEventListener('change', function(e){ if(e.target.checked) $('ivaNao').checked = false; });
@@ -855,38 +910,60 @@ function buildPDF(){
   txt(totalTxt, x2 + hw - 3, y + 39, {s:12, b:1, a:'right', c:WHITE});
   ivaChecks(x2 + hw - 3, y + 45.5, 8);
 
-  /* Tabela de serviços */
+  /* Tabela de serviços: só entram as linhas preenchidas (se estiver tudo
+     vazio, sai uma linha em branco) e a altura de cada linha acompanha o
+     texto da descrição, sem o cortar. */
   var ty = y + 56;
   var cx = [M, M + CW*0.42, M + CW*0.64, M + CW*0.80, M + CW];
-  fill(NAVY);
-  d.roundedRect(M, ty, CW, 10, 1.5, 1.5, 'F');
-  d.rect(M, ty + 5, CW, 5, 'F');
-  ['Serviço','Preço unitário','Quantidade','Total'].forEach(function(h, i){
-    txt(h, i === 0 ? cx[0] + 2.5 : (cx[i] + cx[i+1]) / 2, ty + 5,
-        {s:9, b:1, a: i === 0 ? 'left' : 'center', c:WHITE});
+  var tableHead = function(top){
+    fill(NAVY);
+    d.roundedRect(M, top, CW, 10, 1.5, 1.5, 'F');
+    d.rect(M, top + 5, CW, 5, 'F');
+    ['Serviço','Preço unitário','Quantidade','Total'].forEach(function(h, i){
+      txt(h, i === 0 ? cx[0] + 2.5 : (cx[i] + cx[i+1]) / 2, top + 5,
+          {s:9, b:1, a: i === 0 ? 'left' : 'center', c:WHITE});
+    });
+    d.setDrawColor(NAVY[0], NAVY[1], NAVY[2]); d.setLineWidth(0.25);
+  };
+  tableHead(ty);
+
+  var data = [];
+  Array.prototype.forEach.call(tb.rows, function(r){
+    var p = num(r.querySelector('.p').value);
+    var item = {
+      serv: r.querySelector('textarea').value.trim(),
+      preco: isNaN(p) ? '' : eur(p),
+      qtd: r.querySelector('.q').value.trim(),
+      tot: r.querySelector('.s').value
+    };
+    if(item.serv || item.preco || item.qtd) data.push(item);
   });
-  d.setDrawColor(NAVY[0], NAVY[1], NAVY[2]); d.setLineWidth(0.25);
-  var rH = 15;
-  Array.prototype.forEach.call(tb.rows, function(r, i){
-    var yy = ty + 10 + i * rH;
+  if(!data.length) data.push({serv:'', preco:'', qtd:'', tot:''});
+
+  var yy = ty + 10;
+  data.forEach(function(item){
+    d.setFont('helvetica','normal'); d.setFontSize(9);
+    var lines = item.serv ? d.splitTextToSize(item.serv, cx[1] - M - 5) : [''];
+    var rH = Math.max(15, lines.length * 3.7 + 5.5);
+    if(yy + rH > 274 && yy > ty + 10){ /* muitas linhas: continua na página seguinte */
+      d.addPage();
+      tableHead(14);
+      yy = 24;
+    }
     d.rect(M, yy, CW, rH);
     [1,2,3].forEach(function(k){ d.line(cx[k], yy, cx[k], yy + rH); });
-    var p = num(r.querySelector('.p').value);
-    var vals = [
-      r.cells[0].firstChild.value,
-      isNaN(p) ? '' : eur(p),
-      r.querySelector('.q').value,
-      r.querySelector('.s').value
-    ];
     d.setFont('helvetica','normal'); d.setFontSize(9); ink(NAVY);
-    d.text(d.splitTextToSize(vals[0], cx[1] - M - 5).slice(0,2), M + 2.5, yy + rH/2, {baseline:'middle'});
-    [1,2,3].forEach(function(k){
-      txt(vals[k], cx[k+1] - 2.5, yy + rH/2, {s:9, a:'right', b: k === 3 ? 1 : 0});
-    });
+    d.text(lines, M + 2.5, yy + rH/2 - (lines.length - 1) * 1.85, {baseline:'middle'});
+    txt(item.preco, cx[2] - 2.5, yy + rH/2, {s:9, a:'right'});
+    txt(item.qtd, cx[3] - 2.5, yy + rH/2, {s:9, a:'right'});
+    txt(item.tot, cx[4] - 2.5, yy + rH/2, {s:9, a:'right', b:1});
+    yy += rH;
   });
 
-  /* Observações + total grande */
-  var oy = ty + 10 + 6 * rH + 8;
+  /* Observações + total grande (passa para a página seguinte se a tabela
+     de serviços já ocupar a página) */
+  var oy = yy + 8;
+  if(oy > 192){ d.addPage(); oy = 16; }
   box(M, oy, hw + 8, 30, LB, 3);
   txt('Observações:', M + 4, oy + 6, {s:10, b:1});
   d.setFont('helvetica','normal'); d.setFontSize(9); ink(NAVY);
